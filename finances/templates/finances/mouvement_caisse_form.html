@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} • Écodim</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+        }
+
+        .soft-card {
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .soft-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 30px -10px rgb(15 23 42 / 0.10);
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: .5rem;
+            font-size: .875rem;
+            font-weight: 600;
+            color: rgb(51 65 85);
+        }
+
+        .field-shell {
+            position: relative;
+        }
+
+        .field-shell i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgb(148 163 184);
+            pointer-events: none;
+        }
+
+        .field-shell textarea + i {
+            top: 1rem;
+            transform: none;
+        }
+
+        .field-shell input,
+        .field-shell select {
+            width: 100%;
+            height: 3.25rem;
+            border: 1px solid rgb(226 232 240);
+            border-radius: 1rem;
+            padding-left: 2.75rem;
+            padding-right: 1rem;
+            background: #fff;
+            outline: none;
+            transition: all .2s ease;
+        }
+
+        .field-shell textarea {
+            width: 100%;
+            min-height: 120px;
+            border: 1px solid rgb(226 232 240);
+            border-radius: 1rem;
+            padding: 0.9rem 1rem 0.9rem 2.75rem;
+            background: #fff;
+            outline: none;
+            transition: all .2s ease;
+            resize: vertical;
+        }
+
+        .field-shell input:focus,
+        .field-shell select:focus,
+        .field-shell textarea:focus {
+            border-color: rgb(220 38 38);
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.10);
+        }
+
+        .helper-text {
+            margin-top: .5rem;
+            font-size: .82rem;
+            color: rgb(100 116 139);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+<div class="min-h-screen">
+    <div class="max-w-2xl mx-auto px-6 pt-10 pb-12">
+
+        <div class="mb-8">
+            <a href="{% url 'finances:dashboard' %}"
+               class="inline-flex items-center gap-x-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
+                <i class="bi bi-arrow-left"></i>
+                <span>Retour au dashboard</span>
+            </a>
+
+            <div class="mt-4">
+                <h1 class="font-display text-3xl md:text-4xl text-slate-900">{{ title }}</h1>
+                <p class="text-slate-500 mt-2">
+                    Enregistrer une dépense ou un retrait depuis la Caisse Générale.
+                </p>
+            </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm soft-card">
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="form-field">
+                        <label for="id_date">Date</label>
+                        <div class="field-shell">
+                            <input type="date" name="date" id="id_date" value="{{ form.date.value|default:'' }}">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="id_montant">Montant (FC)</label>
+                        <div class="field-shell">
+                            <input type="number" name="montant" id="id_montant" value="{{ form.montant.value|default:'' }}" placeholder="Ex. 25000">
+                            <i class="bi bi-cash-coin"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 form-field">
+                    <label for="id_motif">Motif</label>
+                    <div class="field-shell">
+                        <textarea name="motif" id="id_motif" placeholder="Explique le motif de la sortie...">{{ form.motif.value|default:'' }}</textarea>
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <p class="helper-text">Précise le but de la sortie pour garder un suivi clair.</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-end gap-3 mt-8">
+                    <a href="{% url 'finances:dashboard' %}"
+                       class="inline-flex justify-center items-center px-6 py-3 rounded-2xl border border-slate-200 font-semibold text-sm text-slate-700 bg-white hover:bg-slate-50 transition-colors">
+                        Annuler
+                    </a>
+
+                    <button type="submit"
+                            class="inline-flex justify-center items-center px-8 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-2xl transition-all active:scale-[0.985] gap-x-2">
+                        <i class="bi bi-dash-circle"></i>
+                        <span>Enregistrer la sortie</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

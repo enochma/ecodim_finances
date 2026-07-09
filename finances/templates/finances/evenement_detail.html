@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vue détaillée de l'événement et de ses contributions">
+    <title>{{ title }} · Écodim</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --page: #f8fafc;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --blue: #2563eb;
+            --blue-2: #3b82f6;
+            --emerald: #059669;
+            --emerald-2: #10b981;
+            --violet: #7c3aed;
+            --violet-2: #8b5cf6;
+            --amber: #d97706;
+            --amber-2: #f59e0b;
+            --shadow: 0 16px 40px rgba(15,23,42,.08);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 10% 12%, rgba(37,99,235,.08), transparent 24%),
+                radial-gradient(circle at 90% 10%, rgba(124,58,237,.07), transparent 20%),
+                radial-gradient(circle at 50% 100%, rgba(5,150,105,.06), transparent 24%),
+                var(--page);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            letter-spacing: -.03em;
+        }
+
+        .stat-value {
+            font-feature-settings: "ss02";
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn-soft {
+            transition: all .2s ease;
+        }
+
+        .btn-soft:hover {
+            background-color: #f1f5f9;
+            transform: translateY(-1px);
+        }
+
+        .btn-burgundy {
+            background: linear-gradient(135deg, #b60b35, #a80557);
+            color: white;
+            border: none;
+        }
+
+        .btn-burgundy:hover {
+            background: linear-gradient(135deg, #9b092d, #8a0447);
+            color: white;
+            box-shadow: 0 12px 24px rgba(128,0,32,.24);
+        }
+
+        .kpi-card {
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 22px 48px rgba(15,23,42,.10);
+        }
+
+        .kpi-blue { background: linear-gradient(135deg, var(--blue), var(--blue-2)); }
+        .kpi-emerald { background: linear-gradient(135deg, var(--emerald), var(--emerald-2)); }
+        .kpi-violet { background: linear-gradient(135deg, var(--violet), var(--violet-2)); }
+        .kpi-amber { background: linear-gradient(135deg, var(--amber), var(--amber-2)); }
+
+        .table-container {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .compact-metric {
+            border: 1px solid var(--line);
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 14px 18px;
+            min-height: 84px;
+        }
+
+        .compact-metric .label {
+            font-size: .75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .compact-metric .value {
+            margin: 6px 0 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            color: #0f172a;
+            line-height: 1.05;
+        }
+
+        .compact-metric .meta {
+            margin: 4px 0 0;
+            font-size: .78rem;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body class="m-0 h-full">
+
+    <main class="max-w-[1600px] mx-auto px-4 md:px-8 py-8 md:py-12">
+
+        <header class="flex flex-col gap-5 mb-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div>
+                    <h1 class="font-display text-4xl font-semibold text-slate-900">{{ title }}</h1>
+                    <p class="text-slate-500 mt-1">Vue détaillée de l’événement et de ses contributions.</p>
+                </div>
+
+                <div class="flex flex-wrap gap-3 w-full md:w-auto">
+                    <a href="{% url 'finances:dashboard' %}"
+                       class="inline-flex items-center gap-x-2 px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-slate-700 font-semibold hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Retour au dashboard</span>
+                    </a>
+                    <a href="{% url 'finances:evenement_list' %}" class="btn-soft inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-700 font-semibold flex-1 md:flex-none">
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                        <span>Retour</span>
+                    </a>
+                    <a href="{% url 'finances:contribution_evenement_pdf' evenement.pk %}" class="btn-soft btn-burgundy inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-semibold flex-1 md:flex-none">
+                        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                        <span>Exporter PDF</span>
+                    </a>
+                    <a href="{% url 'finances:contribution_evenement_create' evenement.pk %}" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-all flex-1 md:flex-none">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        <span>Ajouter</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8" aria-label="Indicateurs clés">
+            <div class="kpi-card kpi-blue rounded-[28px] p-6 text-white shadow-lg">
+                <div class="flex justify-between items-start gap-4">
+                    <div>
+                        <p class="text-sm font-semibold text-white/80">Date</p>
+                        <p class="text-3xl font-bold stat-value mt-2">{{ evenement.date_evenement|date:"d F" }}</p>
+                        <p class="text-sm font-semibold text-white/80 mt-2">{{ evenement.date_evenement|date:"Y" }}</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+                        <i class="bi bi-calendar-event text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-emerald rounded-[28px] p-6 text-white shadow-lg">
+                <div class="flex justify-between items-start gap-4">
+                    <div>
+                        <p class="text-sm font-semibold text-white/80">Contributeurs</p>
+                        <p class="text-3xl font-bold stat-value mt-2">{{ page_obj.paginator.count|default:0 }}</p>
+                        <p class="text-sm font-semibold text-white/80 mt-2">Total enregistré</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+                        <i class="bi bi-people text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-violet rounded-[28px] p-6 text-white shadow-lg">
+                <div class="flex justify-between items-start gap-4">
+                    <div>
+                        <p class="text-sm font-semibold text-white/80">Total</p>
+                        <p class="text-3xl font-bold stat-value mt-2">{{ evenement.total_contributions|floatformat:0 }} FC</p>
+                        <p class="text-sm font-semibold text-white/80 mt-2">Montant collecté</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+                        <i class="bi bi-cash-coin text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card kpi-amber rounded-[28px] p-6 text-white shadow-lg">
+                <div class="flex justify-between items-start gap-4">
+                    <div>
+                        <p class="text-sm font-semibold text-white/80">Statut</p>
+                        <p class="text-3xl font-bold stat-value mt-2">Actif</p>
+                        <p class="text-sm font-semibold text-white/80 mt-2">Événement en cours</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+                        <i class="bi bi-graph-up-arrow text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <form method="GET" action="." class="mb-6">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-4">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-slate-900">Liste des contributeurs</h3>
+                    <p class="text-slate-500 text-sm mt-1">Recherche et filtres pour retrouver rapidement les contributions.</p>
+                </div>
+
+                <div class="w-full lg:w-[420px]">
+                    <label for="searchInput" class="sr-only">Rechercher</label>
+                    <input
+                        type="text"
+                        name="q"
+                        id="searchInput"
+                        value="{{ q }}"
+                        class="w-full h-12 rounded-2xl border border-slate-200 bg-white px-4 outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 transition"
+                        placeholder="Rechercher un nom, montant..."
+                    >
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-5">
+                <button type="submit" name="filter" value="all" class="px-4 py-2 rounded-full border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:ring-2 focus:ring-blue-500 transition {% if filter_value == 'all' %}ring-2 ring-blue-500 bg-blue-50{% endif %}">Tous</button>
+                <button type="submit" name="filter" value="today" class="px-4 py-2 rounded-full border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:ring-2 focus:ring-blue-500 transition {% if filter_value == 'today' %}ring-2 ring-blue-500 bg-blue-50{% endif %}">Aujourd'hui</button>
+                <button type="submit" name="filter" value="week" class="px-4 py-2 rounded-full border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:ring-2 focus:ring-blue-500 transition {% if filter_value == 'week' %}ring-2 ring-blue-500 bg-blue-50{% endif %}">Cette semaine</button>
+            </div>
+        </form>
+
+        {% if page_obj %}
+            <div class="bg-white border border-slate-200 rounded-[28px] overflow-hidden shadow-sm">
+                <div class="table-container overflow-x-auto w-full">
+                    <table class="w-full text-sm min-w-[900px] text-left">
+                        <thead class="bg-slate-50 border-b border-slate-200">
+                            <tr>
+                                <th scope="col" class="px-6 py-4 font-semibold text-slate-600">Date</th>
+                                <th scope="col" class="px-6 py-4 font-semibold text-slate-600">Contributeur</th>
+                                <th scope="col" class="px-6 py-4 font-semibold text-slate-600">Montant</th>
+                                <th scope="col" class="px-6 py-4 font-semibold text-slate-600">Statut</th>
+                                <th scope="col" class="px-6 py-4 font-semibold text-slate-600">Enregistré par</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% for contrib in page_obj %}
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="px-6 py-4 text-slate-700 whitespace-nowrap">{{ contrib.date|date:"d M Y" }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold flex-shrink-0">
+                                            {{ contrib.nom_contributeur|slice:":1"|upper }}
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-slate-900">{{ contrib.nom_contributeur }}</div>
+                                            <div class="text-xs text-slate-500">Ajouté le {{ contrib.date|date:"d F" }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold whitespace-nowrap">
+                                        <i class="bi bi-arrow-up-right-circle"></i>
+                                        <span>{{ contrib.montant|floatformat:0 }} FC</span>
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">
+                                        <i class="bi bi-check-circle"></i>
+                                        <span>Validé</span>
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-slate-700">{{ contrib.auteur|default:"-" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="mt-8 flex justify-center" aria-label="Pagination">
+                <ul class="flex items-center gap-2">
+                    {% if page_obj.has_previous %}
+                        <li>
+                            <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if filter_value and filter_value != 'all' %}&filter={{ filter_value }}{% endif %}" class="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-medium transition">Précédent</a>
+                        </li>
+                    {% else %}
+                        <li>
+                            <span class="px-4 py-2 rounded-lg border border-slate-100 bg-slate-50 text-slate-400 font-medium cursor-not-allowed">Précédent</span>
+                        </li>
+                    {% endif %}
+
+                    <li>
+                        <span class="px-4 py-2 rounded-lg bg-blue-600 text-white font-medium shadow-sm">
+                            {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+                        <li>
+                            <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if filter_value and filter_value != 'all' %}&filter={{ filter_value }}{% endif %}" class="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-medium transition">Suivant</a>
+                        </li>
+                    {% else %}
+                        <li>
+                            <span class="px-4 py-2 rounded-lg border border-slate-100 bg-slate-50 text-slate-400 font-medium cursor-not-allowed">Suivant</span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+        {% else %}
+            <div class="bg-white border border-slate-200 rounded-[28px] p-10 text-center shadow-sm">
+                <svg class="mx-auto mb-5" width="180" height="140" viewBox="0 0 240 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="28" y="34" width="184" height="110" rx="20" fill="#EFF6FF"/>
+                    <rect x="52" y="58" width="72" height="10" rx="5" fill="#BFDBFE"/>
+                    <rect x="52" y="78" width="116" height="10" rx="5" fill="#DBEAFE"/>
+                    <rect x="52" y="98" width="92" height="10" rx="5" fill="#DBEAFE"/>
+                    <circle cx="170" cy="89" r="22" fill="#BFDBFE"/>
+                    <path d="M170 78v22M159 89h22" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+                <h4 class="font-display text-xl font-bold text-slate-900">Aucun contributeur pour le moment</h4>
+                <p class="text-slate-500 mt-2">Commencez par ajouter la première contribution à cet événement.</p>
+                <a href="{% url 'finances:contribution_evenement_create' evenement.pk %}" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold mt-6 transition">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Ajouter une contribution</span>
+                </a>
+            </div>
+        {% endif %}
+    </main>
+
+</body>
+</html>

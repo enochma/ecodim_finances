@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} · Écodim</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <style>
+        :root{
+            --blue:#2563eb;
+            --blue-2:#3b82f6;
+            --emerald:#059669;
+            --emerald-2:#10b981;
+            --ink:#0f172a;
+            --muted:#64748b;
+            --line:#dbe4ef;
+            --soft:#f8fafc;
+            --card:#ffffff;
+            --radius:24px;
+        }
+
+        *{box-sizing:border-box}
+        html,body{height:100%}
+        body{
+            margin:0;
+            font-family:'Inter',system-ui,sans-serif;
+            color:var(--ink);
+            background:
+                radial-gradient(circle at 12% 10%, rgba(37,99,235,.12), transparent 22%),
+                radial-gradient(circle at 88% 12%, rgba(59,130,246,.10), transparent 18%),
+                radial-gradient(circle at 50% 100%, rgba(16,185,129,.08), transparent 26%),
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,.55), transparent 58%),
+                linear-gradient(135deg,#fbfdff 0%,#f5f8ff 30%,#eef4ff 65%,#f8fbff 100%);
+            overflow-x:hidden;
+            position:relative;
+        }
+
+        body::before{
+            content:"";
+            position:fixed;
+            inset:-20%;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(37,99,235,.14), transparent 24%),
+                radial-gradient(circle at 80% 30%, rgba(59,130,246,.12), transparent 22%),
+                radial-gradient(circle at 50% 80%, rgba(255,255,255,.42), transparent 28%);
+            filter:blur(50px);
+            opacity:.9;
+            pointer-events:none;
+            z-index:-2;
+        }
+
+        body::after{
+            content:"";
+            position:fixed;
+            inset:0;
+            background-image:
+                linear-gradient(rgba(37,99,235,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37,99,235,.035) 1px, transparent 1px);
+            background-size:84px 84px;
+            mask-image: radial-gradient(circle at center, black 0%, black 36%, transparent 78%);
+            opacity:.45;
+            pointer-events:none;
+            z-index:-1;
+        }
+
+        .font-display{
+            font-family:'Inter',system-ui,sans-serif;
+            font-weight:800;
+            letter-spacing:-.04em;
+        }
+
+        .page-wrap{
+            min-height:100vh;
+            padding:28px 20px 36px;
+            position:relative;
+            isolation:isolate;
+        }
+
+        .bg-orb{
+            position:fixed;
+            border-radius:999px;
+            filter:blur(60px);
+            pointer-events:none;
+            opacity:.42;
+            z-index:-1;
+            animation: drift 20s ease-in-out infinite;
+        }
+
+        .orb-1{width:340px;height:340px;left:-80px;top:40px;background:rgba(37,99,235,.14)}
+        .orb-2{width:420px;height:420px;right:-120px;top:140px;background:rgba(59,130,246,.12);animation-duration:26s}
+        .orb-3{width:260px;height:260px;left:38%;bottom:-60px;background:rgba(16,185,129,.10);animation-duration:30s}
+
+        .shell{
+            max-width:1120px;
+            margin:0 auto;
+            position:relative;
+            z-index:1;
+        }
+
+        .topbar{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:24px;
+            margin-bottom:22px;
+            padding:16px 18px;
+            border-radius:22px;
+            background:rgba(255,255,255,.78);
+            border:1px solid rgba(255,255,255,.85);
+            box-shadow:0 16px 40px rgba(15,23,42,.06);
+            backdrop-filter:blur(14px) saturate(160%);
+            -webkit-backdrop-filter:blur(14px) saturate(160%);
+        }
+
+        .topbar-left{
+            display:flex;
+            flex-direction:column;
+            gap:6px;
+        }
+
+        .eyebrow{
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            width:max-content;
+            padding:7px 13px;
+            border-radius:999px;
+            background:#eff6ff;
+            color:var(--blue);
+            font-size:.82rem;
+            font-weight:700;
+        }
+
+        .top-title{
+            margin:0;
+            font-size:1.55rem;
+            line-height:1.1;
+            letter-spacing:-.04em;
+        }
+
+        .top-subtitle{
+            margin:0;
+            color:var(--muted);
+            font-size:.92rem;
+        }
+
+        .back-link{
+            display:inline-flex;
+            align-items:center;
+            gap:10px;
+            text-decoration:none;
+            color:#475569;
+            font-size:.92rem;
+            font-weight:600;
+            transition:color .18s ease, transform .18s ease;
+            white-space:nowrap;
+        }
+
+        .back-link:hover{
+            color:var(--ink);
+            transform:translateX(-2px);
+        }
+
+        .premium-card{
+            background:rgba(255,255,255,.92);
+            border:1px solid rgba(255,255,255,.82);
+            border-radius:32px;
+            box-shadow:
+                0 20px 60px rgba(15,23,42,.08),
+                0 1px 0 rgba(255,255,255,.95) inset;
+            backdrop-filter:blur(18px) saturate(160%);
+            -webkit-backdrop-filter:blur(18px) saturate(160%);
+            overflow:hidden;
+            position:relative;
+        }
+
+        .premium-card::before{
+            content:"";
+            position:absolute;
+            top:0;
+            left:0;
+            right:0;
+            height:5px;
+            background:linear-gradient(90deg,var(--blue),var(--blue-2),var(--emerald),var(--emerald-2));
+            z-index:1;
+        }
+
+        .premium-card::after{
+            content:"";
+            position:absolute;
+            inset:0;
+            border-radius:32px;
+            pointer-events:none;
+            background:radial-gradient(circle at 50% 0%, rgba(37,99,235,.08), transparent 35%);
+        }
+
+        .card-body-wrap{
+            padding:28px;
+            position:relative;
+        }
+
+        .summary-row{
+            display:grid;
+            grid-template-columns:repeat(4,minmax(0,1fr));
+            gap:14px;
+            margin-bottom:26px;
+        }
+
+        .summary-card{
+            background:#fff;
+            border:1px solid #e5edf7;
+            border-radius:22px;
+            padding:18px 18px 16px;
+            box-shadow:0 8px 24px rgba(15,23,42,.05);
+            transition:transform .2s ease, box-shadow .2s ease;
+            animation:fadeUp .5s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .summary-card:hover{
+            transform:translateY(-2px);
+            box-shadow:0 14px 30px rgba(15,23,42,.07);
+        }
+
+        .summary-label{
+            color:var(--muted);
+            font-size:.82rem;
+            font-weight:600;
+            margin-bottom:8px;
+        }
+
+        .summary-value{
+            font-size:1.25rem;
+            line-height:1.1;
+            font-weight:800;
+            letter-spacing:-.03em;
+        }
+
+        .summary-date{color:#0f172a}
+        .summary-blue{color:var(--blue)}
+        .summary-green{color:var(--emerald)}
+        .summary-strong{color:#0f172a}
+
+        .section-card{
+            border-radius:28px;
+            padding:24px;
+            border:1px solid #e6edf6;
+            background:#fff;
+            box-shadow:0 14px 36px rgba(15,23,42,.05);
+            transition:transform .2s ease, box-shadow .2s ease;
+            animation:fadeUp .55s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        .section-card:hover{
+            transform:translateY(-2px);
+            box-shadow:0 18px 42px rgba(15,23,42,.06);
+        }
+
+        .section-card + .section-card{
+            margin-top:24px;
+        }
+
+        .section-header{
+            display:flex;
+            align-items:flex-start;
+            gap:14px;
+            margin-bottom:22px;
+        }
+
+        .section-icon{
+            width:44px;
+            height:44px;
+            border-radius:16px;
+            display:grid;
+            place-items:center;
+            color:#fff;
+            flex-shrink:0;
+            box-shadow:0 12px 24px rgba(37,99,235,.18);
+        }
+
+        .icon-blue{background:linear-gradient(135deg,var(--blue),var(--blue-2))}
+        .icon-green{background:linear-gradient(135deg,var(--emerald),var(--emerald-2))}
+
+        .section-title{
+            margin:0;
+            font-size:1.08rem;
+            font-weight:800;
+            letter-spacing:-.03em;
+            color:var(--ink);
+        }
+
+        .section-text{
+            margin:5px 0 0;
+            font-size:.92rem;
+            color:var(--muted);
+            line-height:1.55;
+        }
+
+        .progress-wrap{
+            margin:10px 0 24px;
+        }
+
+        .progress-head{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:16px;
+            margin-bottom:10px;
+            font-size:.88rem;
+            color:#475569;
+            font-weight:600;
+        }
+
+        .progress{
+            height:8px;
+            border-radius:999px;
+            background:#e8eef7;
+            overflow:hidden;
+        }
+
+        .progress-bar{
+            width:50%;
+            background:linear-gradient(90deg,var(--blue),var(--emerald));
+            border-radius:999px;
+        }
+
+        .field-card{
+            border:1px solid #e5edf7;
+            border-radius:20px;
+            background:#fcfdff;
+            padding:18px;
+            box-shadow:0 2px 10px rgba(15,23,42,.03);
+            transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+            height:100%;
+        }
+
+        .field-card:hover{
+            transform:translateY(-1px);
+            border-color:#d3deec;
+            box-shadow:0 8px 18px rgba(15,23,42,.05);
+        }
+
+        .field-label{
+            display:block;
+            margin-bottom:6px;
+            font-size:.88rem;
+            font-weight:700;
+            color:#334155;
+        }
+
+        .field-help{
+            margin:0 0 10px;
+            font-size:.8rem;
+            color:#94a3b8;
+            line-height:1.45;
+        }
+
+        .modern-input,
+        .form-control,
+        textarea.form-control,
+        select.form-select{
+            height:52px;
+            border-radius:14px;
+            border:1px solid var(--line);
+            background:#fcfdff;
+            box-shadow:0 2px 10px rgba(15,23,42,.03);
+            transition:all .2s ease;
+            width:100%;
+        }
+
+        textarea.form-control{
+            min-height:116px;
+            height:auto;
+        }
+
+        .modern-input:focus,
+        .form-control:focus,
+        textarea.form-control:focus,
+        select.form-select:focus{
+            border-color:var(--blue);
+            box-shadow:0 0 0 5px rgba(37,99,235,.08);
+            transform:translateY(-1px);
+            outline:none;
+        }
+
+        .input-group-text{
+            border-radius:14px 0 0 14px;
+            border:1px solid var(--line);
+            background:#f8fbff;
+            color:#64748b;
+        }
+
+        .input-group .form-control{
+            border-radius:0 14px 14px 0;
+        }
+
+        .input-group .fc-addon{
+            border-radius:0 14px 14px 0;
+            background:#f8fbff;
+            color:#475569;
+            font-weight:700;
+        }
+
+        .input-group .form-control:focus{
+            z-index:3;
+        }
+
+        .moniteur-table{
+            border:1px solid #e5edf7;
+            border-radius:24px;
+            overflow:hidden;
+            background:#fff;
+            box-shadow:0 10px 24px rgba(15,23,42,.05);
+        }
+
+        .moniteur-table table{
+            width:100%;
+            margin:0;
+            border-collapse:separate;
+            border-spacing:0;
+        }
+
+        .moniteur-table thead{
+            display:none;
+        }
+
+        .moniteur-row{
+            border-bottom:1px solid #edf2f7;
+            transition:background-color .18s ease;
+        }
+
+        .moniteur-row:hover{
+            background:#f8fbff;
+        }
+
+        .moniteur-cell{
+            padding:16px 18px;
+            vertical-align:middle;
+        }
+
+        .moniteur-label{
+            display:block;
+            margin-bottom:6px;
+            font-size:.88rem;
+            font-weight:700;
+            color:#334155;
+        }
+
+        .moniteur-card{
+            border:1px solid #e5edf7;
+            border-radius:20px;
+            padding:16px;
+            background:#fcfdff;
+        }
+
+        .table-hint{
+            margin-top:12px;
+            font-size:.82rem;
+            color:#64748b;
+        }
+
+        .totals-panel{
+            margin-top:22px;
+            display:grid;
+            grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:14px;
+        }
+
+        .totals-card{
+            background:#fff;
+            border:1px solid #e5edf7;
+            border-radius:22px;
+            padding:18px;
+            box-shadow:0 8px 24px rgba(15,23,42,.05);
+        }
+
+        .totals-label{
+            color:#64748b;
+            font-size:.82rem;
+            font-weight:700;
+            margin-bottom:8px;
+        }
+
+        .totals-value{
+            font-size:1.3rem;
+            line-height:1.1;
+            font-weight:800;
+            letter-spacing:-.03em;
+        }
+
+        .action-row{
+            display:flex;
+            justify-content:flex-end;
+            margin-top:26px;
+        }
+
+        .premium-btn{
+            position:relative;
+            overflow:hidden;
+            min-width:210px;
+            height:54px;
+            padding:0 24px;
+            border:0;
+            border-radius:16px;
+            background:linear-gradient(135deg,#2563eb,#3b82f6);
+            color:white;
+            font-weight:800;
+            letter-spacing:-.01em;
+            box-shadow:0 16px 30px rgba(37,99,235,.22);
+            transition:transform .2s ease, box-shadow .2s ease, filter .2s ease;
+        }
+
+        .premium-btn:hover{
+            transform:translateY(-2px);
+            box-shadow:0 22px 38px rgba(37,99,235,.28);
+            filter:saturate(1.03);
+        }
+
+        .premium-btn:active{
+            transform:translateY(0) scale(.99);
+        }
+
+        .premium-btn::before{
+            content:"";
+            position:absolute;
+            top:0;
+            left:-120%;
+            width:70%;
+            height:100%;
+            background:linear-gradient(90deg, transparent, rgba(255,255,255,.34), transparent);
+            transition:.85s;
+        }
+
+        .premium-btn:hover::before{
+            left:140%;
+        }
+
+        .btn-content{
+            position:relative;
+            z-index:1;
+            display:inline-flex;
+            align-items:center;
+            gap:10px;
+        }
+
+        .fade-stagger{
+            opacity:0;
+            transform:translateY(12px);
+            animation:fadeUp .55s cubic-bezier(.2,.8,.2,1) forwards;
+        }
+
+        .delay-1{animation-delay:.05s}
+        .delay-2{animation-delay:.10s}
+        .delay-3{animation-delay:.15s}
+        .delay-4{animation-delay:.20s}
+        .delay-5{animation-delay:.25s}
+        .delay-6{animation-delay:.30s}
+
+        .muted-line{
+            border-color:#e2e8f0;
+            opacity:1;
+            margin:22px 0;
+        }
+
+        .small-note{
+            color:#94a3b8;
+            font-size:.8rem;
+            line-height:1.5;
+        }
+
+        .shell::before{
+            content:"";
+            position:absolute;
+            inset:auto;
+            left:50%;
+            top:120px;
+            width:760px;
+            height:760px;
+            transform:translateX(-50%);
+            background:radial-gradient(circle, rgba(37,99,235,.10), transparent 68%);
+            filter:blur(80px);
+            pointer-events:none;
+            z-index:0;
+        }
+
+        @keyframes fadeUp{
+            from{opacity:0;transform:translateY(14px)}
+            to{opacity:1;transform:translateY(0)}
+        }
+
+        @keyframes drift{
+            0%,100%{transform:translate3d(0,0,0) scale(1)}
+            50%{transform:translate3d(0,-16px,0) scale(1.04)}
+        }
+
+        @media (max-width: 991.98px){
+            .topbar{
+                flex-direction:column;
+                align-items:flex-start;
+            }
+            .summary-row,
+            .totals-panel{
+                grid-template-columns:repeat(2,minmax(0,1fr));
+            }
+        }
+
+        @media (max-width: 767.98px){
+            .page-wrap{
+                padding:16px 12px 24px;
+            }
+
+            .topbar{
+                padding:14px;
+                gap:14px;
+            }
+
+            .top-title{
+                font-size:1.22rem;
+            }
+
+            .top-subtitle{
+                font-size:.88rem;
+            }
+
+            .card-body-wrap{
+                padding:16px;
+            }
+
+            .summary-row,
+            .totals-panel{
+                grid-template-columns:1fr;
+            }
+
+            .section-card{
+                padding:16px;
+                border-radius:22px;
+            }
+
+            .premium-card{
+                border-radius:24px;
+            }
+
+            .section-header{
+                gap:12px;
+                margin-bottom:18px;
+            }
+
+            .section-icon{
+                width:40px;
+                height:40px;
+                border-radius:14px;
+            }
+
+            .section-title{
+                font-size:1rem;
+            }
+
+            .section-text{
+                font-size:.88rem;
+            }
+
+            .field-card{
+                padding:14px;
+                border-radius:18px;
+            }
+
+            .field-label{
+                font-size:.84rem;
+            }
+
+            .field-help{
+                font-size:.78rem;
+            }
+
+            .modern-input,
+            .form-control,
+            textarea.form-control,
+            select.form-select{
+                height:48px;
+                border-radius:12px;
+                font-size:.95rem;
+            }
+
+            textarea.form-control{
+                min-height:104px;
+            }
+
+            .input-group-text,
+            .input-group .fc-addon{
+                font-size:.85rem;
+            }
+
+            .moniteur-table{
+                border-radius:18px;
+            }
+
+            .moniteur-table table,
+            .moniteur-table tbody,
+            .moniteur-table tr,
+            .moniteur-table td{
+                display:block;
+                width:100%;
+            }
+
+            .moniteur-row{
+                padding:12px;
+                border-bottom:1px solid #edf2f7;
+            }
+
+            .moniteur-cell{
+                padding:0;
+            }
+
+            .moniteur-cell + .moniteur-cell{
+                margin-top:12px;
+            }
+
+            .moniteur-card{
+                padding:12px;
+                border-radius:16px;
+            }
+
+            .action-row{
+                justify-content:stretch;
+            }
+
+            .premium-btn{
+                width:100%;
+                min-width:0;
+                height:52px;
+            }
+
+            .btn-content{
+                justify-content:center;
+                width:100%;
+            }
+
+            .small-note{
+                font-size:.76rem;
+            }
+
+            .shell::before{
+                width:420px;
+                height:420px;
+                top:80px;
+            }
+
+            .bg-orb{
+                opacity:.22;
+                filter:blur(44px);
+            }
+        }
+
+        @media (max-width: 480px){
+            .topbar-left{
+                width:100%;
+            }
+
+            .back-link{
+                width:100%;
+                justify-content:flex-start;
+            }
+
+            .topbar button.premium-btn{
+                width:100%;
+            }
+
+            .summary-value,
+            .totals-value{
+                font-size:1.1rem;
+            }
+
+            .moniteur-card{
+                padding:10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrap">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+
+        <div class="shell">
+            <div class="topbar fade-stagger delay-1">
+                <div class="topbar-left">
+                    <a href="{% url 'finances:dashboard' %}" class="back-link">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Retour</span>
+                    </a>
+                    <div>
+                        <h1 class="top-title font-display text-slate-900">Session du dimanche</h1>
+                        <p class="top-subtitle">Enregistrement des offrandes</p>
+                    </div>
+                </div>
+
+                <button type="submit" form="offeringsForm" class="premium-btn">
+                    <span class="btn-content">
+                        <i class="bi bi-database-check fs-5"></i>
+                        <span>Enregistrer</span>
+                    </span>
+                </button>
+            </div>
+
+            <div class="premium-card fade-stagger delay-2">
+                <div class="card-body-wrap">
+                    <div class="progress-wrap">
+                        <div class="progress-head">
+                            <span>Informations générales</span>
+                            <span>Étape 1 sur 2</span>
+                        </div>
+                        <div class="progress" aria-hidden="true">
+                            <div class="progress-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="summary-row">
+                        <div class="summary-card delay-1">
+                            <div class="summary-label">Date</div>
+                            <div class="summary-value summary-date" id="summaryDate">—</div>
+                        </div>
+                        <div class="summary-card delay-2">
+                            <div class="summary-label">Total Classes</div>
+                            <div class="summary-value summary-blue" id="summaryClasses">0 FC</div>
+                        </div>
+                        <div class="summary-card delay-3">
+                            <div class="summary-label">Total Moniteurs</div>
+                            <div class="summary-value summary-green" id="summaryMonitors">0 FC</div>
+                        </div>
+                        <div class="summary-card delay-4">
+                            <div class="summary-label">Montant Global</div>
+                            <div class="summary-value summary-strong" id="summaryGlobal">0 FC</div>
+                        </div>
+                    </div>
+
+                    <form method="post" id="offeringsForm" class="needs-validation" novalidate>
+                        {% csrf_token %}
+
+                        <div class="section-card fade-stagger delay-3">
+                            <div class="section-header">
+                                <div class="section-icon icon-blue">
+                                    <i class="bi bi-wallet2"></i>
+                                </div>
+                                <div>
+                                    <h2 class="section-title">Informations générales</h2>
+                                    <p class="section-text">Saisissez les montants collectés par les classes et la date de la session.</p>
+                                </div>
+                            </div>
+
+                            <div class="row g-4">
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <div class="field-card">
+                                        <label class="field-label" for="{{ form.date.id_for_label }}">Date</label>
+                                        <p class="field-help">Date de la session du dimanche.</p>
+                                        {{ form.date }}
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <div class="field-card">
+                                        <label class="field-label" for="{{ form.offre_premiere_classe.id_for_label }}">Première classe</label>
+                                        <p class="field-help">Montant de l’offrande collectée.</p>
+                                        <div class="input-group">
+                                            {{ form.offre_premiere_classe }}
+                                            <span class="input-group-text fc-addon">FC</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <div class="field-card">
+                                        <label class="field-label" for="{{ form.offre_deuxieme_classe.id_for_label }}">Deuxième classe</label>
+                                        <p class="field-help">Montant de l’offrande collectée.</p>
+                                        <div class="input-group">
+                                            {{ form.offre_deuxieme_classe }}
+                                            <span class="input-group-text fc-addon">FC</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <div class="field-card">
+                                        <label class="field-label" for="{{ form.offre_troisieme_classe.id_for_label }}">Troisième classe</label>
+                                        <p class="field-help">Montant de l’offrande collectée.</p>
+                                        <div class="input-group">
+                                            {{ form.offre_troisieme_classe }}
+                                            <span class="input-group-text fc-addon">FC</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-4 mt-1">
+                                <div class="col-12 col-lg-6">
+                                    <div class="field-card">
+                                        <label class="field-label" for="{{ form.montant_transfere_caisse_generale.id_for_label }}">
+                                            Montant transféré
+                                        </label>
+                                        <p class="field-help">Montant reversé dans la caisse générale.</p>
+                                        <div class="input-group">
+                                            {{ form.montant_transfere_caisse_generale }}
+                                            <span class="input-group-text fc-addon">FC</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-lg-6">
+                                    <div class="field-card">
+                                        <label class="field-label" for="{{ form.note.id_for_label }}">Note / remarque</label>
+                                        <p class="field-help">Ajoutez un commentaire si nécessaire.</p>
+                                        {{ form.note }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="totals-panel">
+                                <div class="totals-card">
+                                    <div class="totals-label">Total Classes</div>
+                                    <div class="totals-value text-primary" id="sumClassesCard">0 FC</div>
+                                </div>
+                                <div class="totals-card">
+                                    <div class="totals-label">Transféré</div>
+                                    <div class="totals-value text-success" id="sumTransferredCard">0 FC</div>
+                                </div>
+                                <div class="totals-card">
+                                    <div class="totals-label">Reste</div>
+                                    <div class="totals-value text-dark" id="sumRemainingCard">0 FC</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-card fade-stagger delay-4">
+                            <div class="section-header">
+                                <div class="section-icon icon-green">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+                                <div>
+                                    <h2 class="section-title">Offrandes des moniteurs</h2>
+                                    <p class="section-text">Enregistrez les offrandes individuelles des moniteurs.</p>
+                                </div>
+                            </div>
+
+                            {{ formset.management_form }}
+
+                            <div class="moniteur-table">
+                                <table>
+                                    <tbody>
+                                        {% for form in formset %}
+                                        <tr class="moniteur-row">
+                                            <td class="moniteur-cell">
+                                                <div class="moniteur-card">
+                                                    <label class="moniteur-label" for="{{ form.moniteur.id_for_label }}">Moniteur</label>
+                                                    {{ form.moniteur }}
+                                                </div>
+                                            </td>
+                                            <td class="moniteur-cell">
+                                                <div class="moniteur-card">
+                                                    <label class="moniteur-label" for="{{ form.montant.id_for_label }}">Montant de l’offrande</label>
+                                                    <div class="input-group">
+                                                        {{ form.montant }}
+                                                        <span class="input-group-text fc-addon">FC</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="moniteur-cell text-center" style="width:90px;">
+                                                {% if form.instance.pk %}
+                                                    <div class="form-check d-flex justify-content-center">
+                                                        {{ form.DELETE }}
+                                                    </div>
+                                                {% else %}
+                                                    <span class="text-slate-300">—</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="table-hint">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Les lignes vides sont ignorées automatiquement.
+                            </div>
+                        </div>
+
+                        <div class="small-note mt-4 fade-stagger delay-5">
+                            Les cartes de synthèse se mettent à jour automatiquement pendant la saisie.
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (() => {
+            const moneyInputs = document.querySelectorAll('input[name$="offre_premiere_classe"], input[name$="offre_deuxieme_classe"], input[name$="offre_troisieme_classe"], input[name$="montant_transfere_caisse_generale"], input[name$="montant"]');
+            const dateInput = document.querySelector('input[type="date"]');
+            const summaryDate = document.getElementById('summaryDate');
+            const summaryClasses = document.getElementById('summaryClasses');
+            const summaryMonitors = document.getElementById('summaryMonitors');
+            const summaryGlobal = document.getElementById('summaryGlobal');
+            const sumClassesCard = document.getElementById('sumClassesCard');
+            const sumTransferredCard = document.getElementById('sumTransferredCard');
+            const sumRemainingCard = document.getElementById('sumRemainingCard');
+
+            const classInputs = [
+                document.querySelector('input[name$="offre_premiere_classe"]'),
+                document.querySelector('input[name$="offre_deuxieme_classe"]'),
+                document.querySelector('input[name$="offre_troisieme_classe"]')
+            ];
+            const transferredInput = document.querySelector('input[name$="montant_transfere_caisse_generale"]');
+            const monitorInputs = document.querySelectorAll('input[name$="montant"]');
+
+            const parseMoney = (value) => {
+                const cleaned = (value || '').toString().replace(/[^\d]/g, '');
+                return cleaned ? parseInt(cleaned, 10) : 0;
+            };
+
+            const formatMoney = (value) => new Intl.NumberFormat('fr-FR').format(value) + ' FC';
+
+            const updateSummary = () => {
+                const classesTotal = classInputs.reduce((sum, input) => sum + parseMoney(input?.value), 0);
+                const transferred = parseMoney(transferredInput?.value);
+                const monitorsTotal = Array.from(monitorInputs).reduce((sum, input) => sum + parseMoney(input.value), 0);
+                const globalTotal = classesTotal + monitorsTotal;
+
+                if (dateInput && dateInput.value) {
+                    summaryDate.textContent = new Date(dateInput.value).toLocaleDateString('fr-FR');
+                } else {
+                    summaryDate.textContent = '—';
+                }
+
+                summaryClasses.textContent = formatMoney(classesTotal);
+                summaryMonitors.textContent = formatMoney(monitorsTotal);
+                summaryGlobal.textContent = formatMoney(globalTotal);
+                sumClassesCard.textContent = formatMoney(classesTotal);
+                sumTransferredCard.textContent = formatMoney(transferred);
+                sumRemainingCard.textContent = formatMoney(Math.max(classesTotal - transferred, 0));
+            };
+
+            moneyInputs.forEach((input) => {
+                if (!input) return;
+                input.addEventListener('input', updateSummary);
+                input.addEventListener('blur', updateSummary);
+            });
+
+            if (dateInput) {
+                dateInput.addEventListener('change', updateSummary);
+            }
+
+            updateSummary();
+        })();
+    </script>
+</body>
+</html>

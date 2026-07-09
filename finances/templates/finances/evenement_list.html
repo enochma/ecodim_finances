@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root{
+            --page:#f8fafc;
+            --card:#ffffff;
+            --card-soft:#f1f5f9;
+            --ink:#0f172a;
+            --muted:#64748b;
+            --line:#e2e8f0;
+            --blue:#2563eb;
+            --blue-2:#3b82f6;
+            --emerald:#059669;
+            --emerald-2:#10b981;
+            --violet:#7c3aed;
+            --violet-2:#8b5cf6;
+            --burgundy:#b60b35;
+            --burgundy-2:#8a0447;
+            --amber:#d97706;
+            --shadow:0 16px 40px rgba(15,23,42,.08);
+        }
+
+        *{box-sizing:border-box}
+        html,body{height:100%}
+        body{
+            margin:0;
+            font-family:'Inter',system-ui,sans-serif;
+            color:var(--ink);
+            background:
+                radial-gradient(circle at 10% 12%, rgba(37,99,235,.08), transparent 24%),
+                radial-gradient(circle at 90% 10%, rgba(124,58,237,.07), transparent 20%),
+                radial-gradient(circle at 50% 100%, rgba(5,150,105,.06), transparent 24%),
+                var(--page);
+            overflow-x:hidden;
+            -webkit-font-smoothing:antialiased;
+        }
+
+        .font-display{
+            font-family:'Space Grotesk','Inter',sans-serif;
+            font-weight:700;
+            letter-spacing:-.03em;
+        }
+
+        .page-wrap{
+            max-width:1480px;
+            margin:0 auto;
+            padding:32px 28px 44px;
+        }
+
+        .topbar{
+            display:flex;
+            align-items:flex-start;
+            justify-content:space-between;
+            gap:18px;
+            flex-wrap:wrap;
+            margin-bottom:22px;
+        }
+
+        .eyebrow{
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            padding:7px 12px;
+            border-radius:999px;
+            background:#eff6ff;
+            color:#1d4ed8;
+            border:1px solid #bfdbfe;
+            font-size:.8rem;
+            font-weight:700;
+            letter-spacing:.04em;
+            text-transform:uppercase;
+        }
+
+        .title{
+            margin:10px 0 6px;
+            font-size:clamp(2rem,4vw,3.25rem);
+            line-height:1.02;
+            color:#0f172a;
+        }
+
+        .subtitle{
+            margin:0;
+            color:var(--muted);
+            font-size:1rem;
+            max-width:62ch;
+        }
+
+        .actions{
+            display:flex;
+            gap:10px;
+            flex-wrap:wrap;
+            align-items:center;
+            justify-content:flex-end;
+        }
+
+        .btn-soft{
+            display:inline-flex;
+            align-items:center;
+            gap:10px;
+            padding:12px 16px;
+            border-radius:16px;
+            border:1px solid var(--line);
+            background:#fff;
+            color:#334155;
+            font-weight:700;
+            text-decoration:none;
+            transition:transform .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+            box-shadow:0 10px 22px rgba(15,23,42,.04);
+        }
+
+        .btn-soft:hover{
+            transform:translateY(-1px);
+            background:#f8fafc;
+            color:#0f172a;
+        }
+
+        .btn-primaryx{
+            background:linear-gradient(135deg,var(--blue),var(--blue-2));
+            color:#fff;
+            border-color:transparent;
+        }
+
+        .btn-primaryx:hover{color:#fff}
+
+        .btn-burgundy{
+            background:linear-gradient(135deg,var(--burgundy),var(--burgundy-2));
+            color:#fff;
+            border-color:transparent;
+        }
+
+        .btn-burgundy:hover{
+            color:#fff;
+            box-shadow:0 14px 26px rgba(182,11,53,.18);
+        }
+
+        .hero{
+            background:linear-gradient(180deg,#ffffff 0%, #fbfdff 100%);
+            border:1px solid var(--line);
+            border-radius:30px;
+            box-shadow:var(--shadow);
+            padding:22px 22px 20px;
+            position:relative;
+            overflow:hidden;
+            margin-bottom:22px;
+        }
+
+        .hero::before{
+            content:"";
+            position:absolute;
+            inset:0 0 auto 0;
+            height:4px;
+            background:linear-gradient(90deg,var(--blue),var(--emerald),var(--violet),var(--burgundy));
+        }
+
+        .hero-grid{
+            display:grid;
+            grid-template-columns:minmax(0,1.3fr) minmax(280px,.8fr);
+            gap:18px;
+            align-items:stretch;
+        }
+
+        .hero-main{
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+            gap:16px;
+        }
+
+        .thesis{
+            display:flex;
+            align-items:flex-start;
+            gap:14px;
+        }
+
+        .thesis-icon{
+            width:52px;
+            height:52px;
+            border-radius:18px;
+            display:grid;
+            place-items:center;
+            background:linear-gradient(135deg,rgba(37,99,235,.12),rgba(124,58,237,.10));
+            color:var(--blue);
+            border:1px solid #dbeafe;
+            flex-shrink:0;
+        }
+
+        .thesis-title{
+            margin:0;
+            font-family:'Space Grotesk',sans-serif;
+            font-size:1.55rem;
+            line-height:1.1;
+            font-weight:700;
+            letter-spacing:-.04em;
+        }
+
+        .thesis-copy{
+            margin:8px 0 0;
+            color:#475569;
+            line-height:1.65;
+            max-width:68ch;
+        }
+
+        .hero-meta{
+            display:flex;
+            flex-wrap:wrap;
+            gap:10px;
+        }
+
+        .pill{
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            padding:8px 12px;
+            border-radius:999px;
+            border:1px solid var(--line);
+            background:#fff;
+            color:#334155;
+            font-size:.87rem;
+            font-weight:700;
+        }
+
+        .hero-side{
+            display:grid;
+            gap:12px;
+            align-content:start;
+        }
+
+        .signal{
+            background:linear-gradient(180deg,#fff, #f8fafc);
+            border:1px solid var(--line);
+            border-radius:24px;
+            padding:16px 18px;
+        }
+
+        .signal-label{
+            margin:0;
+            font-size:.75rem;
+            text-transform:uppercase;
+            letter-spacing:.08em;
+            color:#64748b;
+            font-weight:800;
+        }
+
+        .signal-value{
+            margin:8px 0 0;
+            font-size:1.85rem;
+            line-height:1;
+            font-weight:800;
+            letter-spacing:-.04em;
+            color:var(--emerald);
+            font-variant-numeric:tabular-nums;
+        }
+
+        .signal-note{
+            margin:6px 0 0;
+            color:#64748b;
+            font-size:.85rem;
+        }
+
+        .section-head{
+            display:flex;
+            align-items:end;
+            justify-content:space-between;
+            gap:14px;
+            margin:24px 2px 14px;
+            flex-wrap:wrap;
+        }
+
+        .section-title{
+            margin:0;
+            font-family:'Space Grotesk',sans-serif;
+            font-size:1.05rem;
+            font-weight:700;
+            letter-spacing:-.02em;
+            color:#0f172a;
+        }
+
+        .section-subtitle{
+            margin:4px 0 0;
+            color:var(--muted);
+            font-size:.92rem;
+        }
+
+        .table-card{
+            background:#fff;
+            border:1px solid var(--line);
+            border-radius:28px;
+            overflow:hidden;
+            box-shadow:var(--shadow);
+        }
+
+        .table-responsive{
+            overflow-x:auto;
+            -webkit-overflow-scrolling:touch;
+        }
+
+        table{
+            width:100%;
+            border-collapse:separate;
+            border-spacing:0;
+        }
+
+        thead th{
+            background:#f8fafc;
+            color:#475569;
+            font-size:.78rem;
+            text-transform:uppercase;
+            letter-spacing:.08em;
+            font-weight:800;
+            padding:16px 22px;
+            border-bottom:1px solid var(--line);
+            white-space:nowrap;
+        }
+
+        tbody td{
+            padding:18px 22px;
+            border-bottom:1px solid #eef2f7;
+            vertical-align:middle;
+            color:#334155;
+        }
+
+        tbody tr{
+            transition:background-color .16s ease, transform .16s ease;
+        }
+
+        tbody tr:hover{
+            background:#fbfdff;
+        }
+
+        .event-link{
+            text-decoration:none;
+            color:#0f172a;
+            font-weight:800;
+        }
+
+        .event-link:hover{
+            color:var(--blue);
+        }
+
+        .revenue-tag{
+            display:inline-flex;
+            align-items:center;
+            gap:10px;
+            padding:8px 12px;
+            border-radius:999px;
+            background:linear-gradient(135deg,rgba(5,150,105,.12),rgba(16,185,129,.10));
+            border:1px solid rgba(5,150,105,.18);
+            color:var(--emerald);
+            font-weight:800;
+            white-space:nowrap;
+            font-variant-numeric:tabular-nums;
+        }
+
+        .revenue-tag::before{
+            content:"";
+            width:10px;
+            height:10px;
+            border-radius:999px;
+            background:var(--emerald);
+            box-shadow:0 0 0 4px rgba(5,150,105,.12);
+        }
+
+        .action-link{
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            padding:10px 14px;
+            border-radius:14px;
+            background:#eff6ff;
+            border:1px solid #bfdbfe;
+            color:#1d4ed8;
+            font-weight:800;
+            text-decoration:none;
+            transition:transform .16s ease, background-color .16s ease;
+            white-space:nowrap;
+        }
+
+        .action-link:hover{
+            transform:translateY(-1px);
+            background:#dbeafe;
+            color:#1d4ed8;
+        }
+
+        .empty-state{
+            padding:54px 22px;
+            text-align:center;
+        }
+
+        .empty-state h3{
+            margin:0;
+            font-family:'Space Grotesk',sans-serif;
+            font-size:1.2rem;
+            font-weight:700;
+        }
+
+        .empty-state p{
+            margin:10px 0 0;
+            color:var(--muted);
+        }
+
+        .back-link{
+            display:inline-flex;
+            align-items:center;
+            gap:10px;
+            margin-top:16px;
+            color:#475569;
+            text-decoration:none;
+            font-weight:700;
+        }
+
+        .back-link:hover{color:#0f172a}
+
+        @media (max-width: 960px){
+            .hero-grid{
+                grid-template-columns:1fr;
+            }
+            .actions{
+                justify-content:flex-start;
+            }
+        }
+
+        @media (max-width: 640px){
+            .page-wrap{
+                padding:18px 12px 28px;
+            }
+            .hero{
+                padding:18px;
+                border-radius:24px;
+            }
+            tbody td, thead th{
+                padding-left:14px;
+                padding-right:14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce){
+            *{
+                scroll-behavior:auto !important;
+                animation:none !important;
+                transition:none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrap">
+        <div class="topbar">
+            <div>
+                <span class="eyebrow">
+                    <i class="bi bi-calendar3"></i>
+                    Finances de l’École du Dimanche
+                </span>
+                <h1 class="title">{{ title }}</h1>
+
+            </div>
+
+            <div class="actions">
+                <a href="{% url 'finances:dashboard' %}" class="btn-soft">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Retour au tableau de bord</span>
+                </a>
+                <a href="{% url 'finances:evenement_create' %}" class="btn-soft btn-primaryx">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Nouvel événement</span>
+                </a>
+            </div>
+        </div>
+
+        <section class="hero" aria-label="Synthèse des événements">
+            <div class="hero-grid">
+                <div class="hero-main">
+                    <div class="thesis">
+                        <div class="thesis-icon">
+                            <i class="bi bi-receipt-cutoff fs-4"></i>
+                        </div>
+                        <div>
+                            <h2 class="thesis-title">Chaque événement est un reçu vivant.</h2>
+
+                        </div>
+                    </div>
+
+                    <div class="hero-meta">
+                        <span class="pill">
+                            <i class="bi bi-cash-coin"></i>
+                            Montants en FC
+                        </span>
+                        <span class="pill">
+                            <i class="bi bi-ui-checks-grid"></i>
+                            Accès direct aux contributions
+                        </span>
+                        <span class="pill">
+                            <i class="bi bi-shield-check"></i>
+                            Vue destinée aux responsables
+                        </span>
+                    </div>
+                </div>
+
+                <div class="hero-side">
+                    <div class="signal">
+                        <p class="signal-label">Total affiché</p>
+                        <p class="signal-value">{% if evenements %}{{ evenements|length }}{% else %}0{% endif %}</p>
+                        <p class="signal-note">Événements disponibles dans cette liste.</p>
+                    </div>
+
+                    <div class="signal">
+                        <p class="signal-label">Action la plus courante</p>
+                        <p class="signal-value" style="color:var(--burgundy);font-size:1.35rem;line-height:1.2;">Créer une contribution</p>
+                        <p class="signal-note">Le bouton est volontairement plus fort pour cette action.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-head">
+            <div>
+                <h3 class="section-title">Événements enregistrés</h3>
+                <p class="section-subtitle">La liste privilégie la lisibilité des montants et l’accès rapide à l’action.</p>
+            </div>
+        </div>
+
+        {% if evenements %}
+            <div class="table-card">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Date</th>
+                                <th class="text-end">Total contributions</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for evt in evenements %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'finances:evenement_detail' evt.pk %}" class="event-link">
+                                        {{ evt.nom }}
+                                    </a>
+                                </td>
+                                <td>{{ evt.date_evenement|date:"d/m/Y" }}</td>
+                                <td class="text-end">
+                                    <span class="revenue-tag">
+                                        {{ evt.total_contributions|floatformat:0 }} FC
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'finances:contribution_evenement_create' evt.pk %}" class="action-link">
+                                        <i class="bi bi-plus-lg"></i>
+                                        Contribution
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="table-card">
+                <div class="empty-state">
+                    <h3>Aucun événement pour le moment.</h3>
+                    <p>Créez le premier événement pour commencer à suivre les contributions.</p>
+                    <a href="{% url 'finances:evenement_create' %}" class="back-link">
+                        <i class="bi bi-plus-lg"></i>
+                        Nouvel événement
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

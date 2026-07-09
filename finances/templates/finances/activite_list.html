@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} · Écodim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+        }
+        .premium-card {
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .premium-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -5px rgb(15 23 42 / 0.08);
+        }
+        .activity-card {
+            transition: all .2s cubic-bezier(.4, 0, .2, 1);
+        }
+        .activity-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -8px rgb(15 23 42 / 0.1);
+        }
+        .search-input {
+            transition: all .2s ease;
+        }
+        .search-input:focus {
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <div class="max-w-screen-2xl mx-auto px-6 pt-8 pb-12">
+
+        <!-- Navbar -->
+        <div class="flex items-center justify-between mb-8">
+            <div class="flex items-center gap-x-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center">
+                    <span class="text-white font-bold text-2xl tracking-tighter">E</span>
+                </div>
+                <span class="font-display text-2xl font-semibold tracking-tight">Écodim</span>
+            </div>
+
+            <!-- User + Logout -->
+            <div class="flex items-center gap-x-3">
+                <div class="flex items-center gap-x-2 px-3 py-1.5 bg-white border border-slate-200 rounded-2xl">
+                    <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center">
+                        <i class="bi bi-person text-lg"></i>
+                    </div>
+                    <span class="hidden sm:block text-sm font-semibold text-slate-700">
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </span>
+                </div>
+                <form method="post" action="{% url 'finances:logout' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="px-4 py-2 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-2xl transition-colors flex items-center gap-x-2">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="hidden sm:inline">Déconnexion</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-y-4 mb-8">
+            <div>
+                <h1 class="font-display text-4xl font-semibold tracking-tighter text-slate-900">{{ title }}</h1>
+                <p class="text-slate-500 mt-2 max-w-2xl">Gérez vos activités et suivez leurs soldes en temps réel.</p>
+            </div>
+
+
+            <a href="{% url 'finances:dashboard' %}"
+               class="inline-flex items-center gap-x-2 px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-slate-700 font-semibold hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm">
+                <i class="bi bi-arrow-left"></i>
+                <span>Retour au dashboard</span>
+            </a>
+
+            <a href="{% url 'finances:activite_create' %}"
+               class="inline-flex items-center gap-x-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-2xl transition-all active:scale-[0.985]">
+                <i class="bi bi-plus-lg"></i>
+                <span>Nouvelle activité</span>
+            </a>
+            <!-- Dans la section Header, à côté des autres boutons -->
+            <a href="{% url 'finances:activites_pdf' %}"
+               class="inline-flex items-center gap-x-2 px-5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold rounded-2xl transition-all">
+                <i class="bi bi-file-earmark-pdf text-red-600"></i>
+                <span>Exporter PDF</span>
+            </a>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+
+            <!-- Nombre d'activités -->
+            <div class="premium-card bg-white border border-slate-200 rounded-3xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Activités actives</p>
+                        <p class="text-4xl font-semibold tracking-tighter text-slate-900 mt-2">{{ activites_count|default:0 }}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center">
+                        <i class="bi bi-folder2-open text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget total -->
+            <div class="premium-card bg-white border border-slate-200 rounded-3xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Budget total</p>
+                        <p class="text-4xl font-semibold tracking-tighter text-emerald-600 mt-2">
+                            {{ budget_total|default:0|floatformat:0 }} <span class="text-2xl font-medium">FC</span>
+                        </p>
+                    </div>
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center">
+                        <i class="bi bi-piggy-bank text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions -->
+            <div class="premium-card bg-white border border-slate-200 rounded-3xl p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Transactions</p>
+                        <p class="text-4xl font-semibold tracking-tighter text-violet-600 mt-2">{{ total_transactions|default:0 }}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-violet-100 text-violet-600 rounded-2xl flex items-center justify-center">
+                        <i class="bi bi-arrow-left-right text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des Activités -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-6 lg:p-8 shadow-sm">
+
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="font-semibold text-2xl tracking-tight">Activités enregistrées</h2>
+                    <p class="text-slate-500 text-sm mt-1">Recherche et pagination incluses</p>
+                </div>
+
+                <!-- Search -->
+                <form method="get" class="w-full md:w-80">
+                    <div class="relative">
+                        <i class="bi bi-search absolute left-4 top-3.5 text-slate-400"></i>
+                        <input type="text" name="q" value="{{ q }}"
+                               class="w-full h-12 pl-11 pr-4 border border-slate-200 rounded-2xl focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                               placeholder="Rechercher une activité...">
+                    </div>
+                </form>
+            </div>
+
+            {% if activites %}
+                <div class="space-y-4">
+                    {% for activite in activites %}
+                    <div class="activity-card border border-slate-200 rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+
+                        <div class="flex items-start gap-x-4">
+                            <!-- Avatar -->
+                            <div class="w-11 h-11 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center font-bold text-xl flex-shrink-0">
+                                {{ activite.nom|slice:":1"|upper }}
+                            </div>
+
+                            <div>
+                                <h3 class="font-semibold text-lg">{{ activite.nom }}</h3>
+                                <p class="text-slate-600 text-sm mt-1 line-clamp-2">
+                                    {{ activite.description|default:"Aucune description" }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Solde + Action -->
+                        <div class="flex items-center justify-between md:justify-end gap-x-6 md:gap-x-8">
+                            <div class="text-right">
+                                <p class="text-xs text-slate-500">Solde</p>
+                                <p class="text-2xl font-semibold tracking-tight {% if activite.solde_total > 0 %}text-emerald-600{% else %}text-orange-600{% endif %}">
+                                    {{ activite.solde_total|default:0|floatformat:0 }} <span class="text-sm font-normal">FC</span>
+                                </p>
+                            </div>
+
+                            <a href="{% url 'finances:transaction_activite_create' activite.pk %}"
+                               class="inline-flex items-center gap-x-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-2xl transition-all active:scale-[0.985]">
+                                <span>Nouvelle transaction</span>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.paginator.num_pages > 1 %}
+                <div class="flex justify-center mt-8">
+                    <div class="inline-flex items-center gap-x-1 text-sm">
+                        {% if page_obj.has_previous %}
+                            <a href="?q={{ q|urlencode }}&page={{ page_obj.previous_page_number }}" class="px-4 py-2 rounded-2xl border border-slate-200 hover:bg-white">Précédent</a>
+                        {% endif %}
+
+                        <span class="px-4 py-2 bg-white border border-slate-200 rounded-2xl font-medium">
+                            Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                        </span>
+
+                        {% if page_obj.has_next %}
+                            <a href="?q={{ q|urlencode }}&page={{ page_obj.next_page_number }}" class="px-4 py-2 rounded-2xl border border-slate-200 hover:bg-white">Suivant</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+            {% else %}
+                <div class="text-center py-12">
+                    <i class="bi bi-folder2-open text-5xl text-slate-300"></i>
+                    <h4 class="mt-4 text-xl font-semibold">Aucune activité trouvée</h4>
+                    <p class="text-slate-500 mt-2">Essayez de modifier votre recherche ou créez une nouvelle activité.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+</body>
+</html>

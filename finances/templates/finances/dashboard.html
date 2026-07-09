@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord • Écodim</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', sans-serif;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+        }
+        .premium-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .premium-card:hover {
+            transform: translateY(-3px);
+        }
+        .stat-value {
+            font-feature-settings: "ss02";
+            font-variant-numeric: tabular-nums;
+        }
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <div class="max-w-screen-2xl mx-auto px-8 pt-8 pb-12">
+
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-y-4 mb-8">
+            <div>
+                <h1 class="font-display text-4xl font-semibold tracking-tighter text-slate-900">Tableau de bord</h1>
+                <p class="text-slate-500 mt-1">Vue d’ensemble des finances de l’École du Dimanche</p>
+            </div>
+
+            <!-- Actions rapides + Utilisateur -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap gap-3">
+                    <a href="{% url 'finances:activite_create' %}" class="inline-flex items-center gap-x-2 px-5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-2xl text-sm font-semibold transition-colors">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Nouvelle activité</span>
+                    </a>
+                    <a href="{% url 'finances:evenement_create' %}" class="inline-flex items-center gap-x-2 px-5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-2xl text-sm font-semibold transition-colors">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Nouvel événement</span>
+                    </a>
+                    <a href="{% url 'finances:session_dimanche_create' %}" class="inline-flex items-center gap-x-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-sm font-semibold transition-colors">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Nouvelle session</span>
+                    </a>
+                </div>
+
+                <!-- Utilisateur + Logout -->
+                <div class="flex items-center gap-x-3 pl-4 border-l border-slate-200">
+                    <div class="flex items-center gap-x-2">
+                        <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center">
+                            <i class="bi bi-person text-lg"></i>
+                        </div>
+                        <span class="hidden sm:block text-sm font-semibold text-slate-700">
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </span>
+                    </div>
+                        <form method="post" action="{% url 'finances:logout' %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="inline-flex items-center gap-x-2 px-4 py-2 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-2xl transition-colors border-0 bg-transparent">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Déconnexion</span>
+                            </button>
+                        </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- === CARTES KPI EN COULEUR === -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+
+            <!-- Caisse Générale -->
+            <div class="premium-card bg-blue-600 text-white rounded-3xl p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-blue-100 text-sm font-medium">Caisse Générale</p>
+                        <p class="text-4xl font-semibold tracking-tighter mt-2">
+                            {{ solde_caisse_generale|floatformat:0 }} <span class="text-2xl font-medium">FC</span>
+                        </p>
+                    </div>
+                    <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center">
+                        <i class="bi bi-wallet2 text-3xl"></i>
+                    </div>
+                </div>
+<!-- Bouton Nouvelle sortie -->
+                <div class="mt-6 pt-4 border-t border-white/20">
+                    <a href="{% url 'finances:mouvement_caisse_create' %}"
+                       class="inline-flex items-center gap-x-2 text-sm font-semibold text-white hover:text-red-200 transition-colors">
+                        <i class="bi bi-dash-circle text-lg"></i>
+                        <span>Nouvelle sortie</span>
+                    </a>
+                    <!-- Dans la carte Caisse Générale -->
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <span>Tirez un rapport</span>
+                        <a href="{% url 'finances:caisse_generale_pdf' %}"
+                           class="text-xs px-3 py-1.5 bg-white text-blue-700 rounded-xl font-semibold flex items-center gap-x-1 hover:bg-blue-50">
+                            <i class="bi bi-file-earmark-pdf"></i> Global
+                        </a>
+                        <a href="{% url 'finances:caisse_generale_pdf' %}?type=yearly&year=2026"
+                           class="text-xs px-3 py-1.5 bg-white text-blue-700 rounded-xl font-semibold flex items-center gap-x-1 hover:bg-blue-50">
+                            Année 2026
+                        </a>
+                        <a href="{% url 'finances:caisse_generale_pdf' %}?type=monthly&month=2026-07"
+                           class="text-xs px-3 py-1.5 bg-white text-blue-700 rounded-xl font-semibold flex items-center gap-x-1 hover:bg-blue-50">
+                            Juillet 2026
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aujourd'hui -->
+            <div class="premium-card bg-emerald-600 text-white rounded-3xl p-6">
+                <div class="mb-3">
+                    <p class="text-emerald-100 text-sm font-medium">Aujourd’hui</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p class="text-emerald-100">Entrées</p>
+                        <p class="text-2xl font-semibold">+{{ entrees_aujourdhui|floatformat:0 }}</p>
+                    </div>
+                    <div>
+                        <p class="text-emerald-100">Sorties</p>
+                        <p class="text-2xl font-semibold">-{{ sorties_aujourdhui|floatformat:0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ce mois -->
+            <div class="premium-card bg-violet-600 text-white rounded-3xl p-6">
+                <div class="mb-3">
+                    <p class="text-violet-100 text-sm font-medium">Ce mois</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p class="text-violet-100">Entrées</p>
+                        <p class="text-2xl font-semibold">+{{ entrees_mois|floatformat:0 }}</p>
+                    </div>
+                    <div>
+                        <p class="text-violet-100">Sorties</p>
+                        <p class="text-2xl font-semibold">-{{ sorties_mois|floatformat:0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activités & Événements -->
+            <div class="premium-card bg-amber-600 text-white rounded-3xl p-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-amber-100 text-sm font-medium">Activités</p>
+                        <p class="text-4xl font-semibold tracking-tighter mt-1">{{ nombre_activites }}</p>
+                    </div>
+                    <div>
+                        <p class="text-amber-100 text-sm font-medium">Événements</p>
+                        <p class="text-4xl font-semibold tracking-tighter mt-1">{{ nombre_evenements }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            <!-- Dernières activités -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+            <!-- Dernière transaction -->
+            <div class="premium-card bg-white border border-slate-200 rounded-3xl p-6">
+                <p class="text-sm font-semibold text-slate-500 mb-4">Dernière transaction</p>
+                {% if derniere_transaction %}
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="font-medium">{{ derniere_transaction.activite.nom }}</p>
+                            <p class="text-sm text-slate-500">{{ derniere_transaction.date|date:"d/m/Y" }}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-semibold {% if derniere_transaction.type == 'entree' %}text-emerald-600{% else %}text-red-600{% endif %}">
+                                {% if derniere_transaction.type == 'entree' %}+{% else %}-{% endif %}{{ derniere_transaction.montant|floatformat:0 }} FC
+                            </span>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-slate-400">Aucune transaction</p>
+                {% endif %}
+            </div>
+
+            <!-- Dernière contribution -->
+            <div class="premium-card bg-white border border-slate-200 rounded-3xl p-6">
+                <p class="text-sm font-semibold text-slate-500 mb-4">Dernière contribution</p>
+                {% if derniere_contribution %}
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="font-medium">{{ derniere_contribution.nom_contributeur }}</p>
+                            <p class="text-sm text-slate-500">{{ derniere_contribution.evenement.nom }}</p>
+                        </div>
+                        <div>
+                            <span class="font-semibold text-emerald-600">+{{ derniere_contribution.montant|floatformat:0 }} FC</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-slate-400">Aucune contribution</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Section Activités -->
+        <div class="mb-10">
+            <div class="flex items-center justify-between mb-4 px-1">
+                <h2 class="font-semibold text-xl tracking-tight text-slate-900">Activités</h2>
+                <a href="{% url 'finances:activite_list' %}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Voir tout →</a>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden">
+                <div class="table-container">
+                    {% if activites %}
+                        <table class="w-full text-sm min-w-[520px]">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="text-left px-6 py-4 font-semibold text-slate-600">Activité</th>
+                                    <th class="text-left px-6 py-4 font-semibold text-slate-600">Description</th>
+                                    <th class="text-right px-6 py-4 font-semibold text-slate-600">Solde</th>
+                                    <th class="w-28"></th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                {% for activite in activites %}
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-6 py-4 font-medium">{{ activite.nom }}</td>
+                                    <td class="px-6 py-4 text-slate-600 text-sm">{{ activite.description|truncatewords:6|default:"-" }}</td>
+                                    <td class="px-6 py-4 text-right font-semibold">
+                                        <span class="{% if activite.solde > 0 %}text-emerald-600{% else %}text-orange-600{% endif %}">
+                                            {{ activite.solde|floatformat:0 }} FC
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-4 text-right">
+                                        <a href="{% url 'finances:transaction_activite_create' activite.pk %}"
+                                           class="text-sm font-medium text-blue-600 hover:text-blue-700">Transaction</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="p-8 text-center text-slate-500">Aucune activité active.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Événements -->
+        <div>
+            <div class="flex items-center justify-between mb-4 px-1">
+                <h2 class="font-semibold text-xl tracking-tight text-slate-900">Événements</h2>
+                <a href="{% url 'finances:evenement_list' %}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Voir tout →</a>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden">
+                <div class="table-container">
+                    {% if evenements %}
+                        <table class="w-full text-sm min-w-[620px]">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="text-left px-6 py-4 font-semibold text-slate-600">Événement</th>
+                                    <th class="text-left px-6 py-4 font-semibold text-slate-600">Date</th>
+                                    <th class="text-right px-6 py-4 font-semibold text-slate-600">Montant</th>
+                                    <th class="text-center px-6 py-4 font-semibold text-slate-600">Contributeurs</th>
+                                    <th class="w-20"></th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                {% for evt in evenements %}
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-6 py-4 font-medium">{{ evt.nom }}</td>
+                                    <td class="px-6 py-4 text-slate-600">{{ evt.date_evenement|date:"d/m/Y" }}</td>
+                                    <td class="px-6 py-4 text-right font-semibold text-emerald-600">
+                                        {{ evt.total_contributions|floatformat:0 }} FC
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        <span class="inline-flex items-center justify-center px-3 py-1 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded-full">
+                                            {{ evt.contributions.count }}
+                                        </span>
+                                    </td>
+                                    <td class="px-4 py-4 text-right">
+                                        <a href="{% url 'finances:evenement_detail' evt.pk %}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Voir</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="p-8 text-center text-slate-500">Aucun événement enregistré.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ title }}</h1>
+        <a href="{% url 'finances:evenement_list' %}" class="btn btn-secondary">← Retour aux Événements</a>
+    </div>
+
+    {% if page_obj %}
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th>Événement</th>
+                            <th>Contributeur</th>
+                            <th class="text-end">Montant</th>
+                            <th>Enregistré par</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for contrib in page_obj %}
+                        <tr>
+                            <td>{{ contrib.date|date:"d/m/Y" }}</td>
+                            <td>
+                                <a href="{% url 'finances:contribution_evenement_create' contrib.evenement.pk %}">
+                                    {{ contrib.evenement.nom }}
+                                </a>
+                            </td>
+                            <td><strong>{{ contrib.nom_contributeur }}</strong></td>
+                            <td class="text-end">
+                                <span class="badge bg-success fs-6">
+                                    {{ contrib.montant|floatformat:0 }} FCFA
+                                </span>
+                            </td>
+                            <td>{{ contrib.auteur|default:"-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a>
+                    </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:-3 and num < page_obj.number|add:3 %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <p class="text-center text-muted">
+            Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+            ({{ page_obj.paginator.count }} contributions au total)
+        </p>
+
+    {% else %}
+        <div class="alert alert-info">Aucune contribution enregistrée pour le moment.</div>
+    {% endif %}
+
+</div>
+</body>
+</html>
